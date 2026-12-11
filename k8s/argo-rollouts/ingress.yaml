@@ -1,0 +1,22 @@
+# Exposes the Argo Rollouts dashboard at http://rollouts.localhost through ingress-nginx.
+# The dashboard itself is installed from the v1.10.2 release:
+#   kubectl apply -n argo-rollouts -f https://github.com/argoproj/argo-rollouts/releases/download/v1.10.2/dashboard-install.yaml
+# The dashboard has no login, so keep this on a local cluster only.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: argo-rollouts-dashboard
+  namespace: argo-rollouts
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: rollouts.localhost
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: argo-rollouts-dashboard
+                port:
+                  number: 3100
