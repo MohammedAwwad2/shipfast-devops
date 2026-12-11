@@ -27,7 +27,7 @@ spec:
     spec:
       containers:
         - name: shipfast-app
-          image: ghcr.io/mohammedawwad2/shipfast-app:sha-88108b0
+          image: ghcr.io/mohammedawwad2/shipfast-app:sha-52902cc
           ports:
             - containerPort: 3000
           env:
