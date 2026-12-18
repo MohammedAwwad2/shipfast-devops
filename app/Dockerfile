@@ -1,5 +1,7 @@
 FROM node:24-alpine
 
+RUN apk upgrade --no-cache
+
 WORKDIR /app
 ENV APP_ENV=production
 COPY package*.json ./
@@ -8,8 +10,8 @@ RUN if [ "$APP_ENV" = "production" ]; then \
       npm ci --omit=dev; \
     else \
       npm ci; \
-    fi
-
+    fi \
+    && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 
 
 RUN addgroup -S appgroup && adduser -S appuser -G appgroup
