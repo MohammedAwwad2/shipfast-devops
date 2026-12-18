@@ -23,3 +23,25 @@ Samples were 5 minutes apart at idle and 1 minute apart under load. QoS class is
 | Memory limit | 256Mi | 128Mi | About 4x the peak. Going over a memory limit kills the pod (OOMKilled), so I kept a wide margin and did not size it close to the peak. |
 
 Sized to peak, not idle: idle numbers (1m, 15Mi) would throttle and kill pods as soon as traffic arrived.
+
+## HPA test (Task 3)
+Same minikube `lab` cluster, HPA with the same spec as `k8s/base/hpa.yaml` (70% CPU, min 2, max 6) pointed at a Deployment, using the new requests (100m CPU / 64Mi).
+
+| Time | Event |
+|---|---|
+| 02:33:46 | Load started (6 parallel `wget` loops). Target showed `<unknown>/70%` for about 1 minute while the metrics server caught up. |
+| 02:35:03 | `cpu: 159%/70%`, replicas 2. |
+| 02:35:18 | Scaled to 4, then to 5 replicas (`SuccessfulRescale`, "cpu resource utilization above target"). |
+| 02:36:04 | `cpu: 112%/70%` with 5 replicas. |
+| 02:36:56 | Load stopped. |
+| about 02:42:30 | Scaled back to 2 replicas ("All metrics below target"). |
+
+Scale-down took about 5.5 minutes after the load stopped. This is the HPA's default 5-minute stabilization window, so it is deliberate and not a fault.
+
+The 70% target is measured against the CPU **request** (100m), so the HPA scales when a pod uses more than about 70m.
+
+## Git versus the HPA
+Git sets `replicas: 2` on the Rollout while the HPA changes the live count. With ArgoCD `selfHeal` on, ArgoCD will see the live replica count differ from Git and revert it to 2, fighting the HPA and cutting capacity during load. Fix: remove `replicas` from the Rollout manifest (the HPA owns it), or add an `ignoreDifferences` entry for `/spec/replicas` on the Application.
+
+## Not done here
+`terraform plan` for the cost tags: Terraform is not installed on this machine. The tags (`CostCenter`, `Owner`) are already in `advanced/terraform/modules/s3-bucket/main.tf`.
