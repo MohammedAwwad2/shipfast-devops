@@ -26,9 +26,6 @@ Environment: local minikube cluster (profile `lab`, 1 node, metrics-server enabl
 ## 4. Tag Terraform (Task 4)
 `CostCenter` and `Owner` tags were already in `advanced/terraform/modules/s3-bucket/main.tf`, set per environment in the `terragrunt.hcl` files. `terragrunt plan` was run for dev and staging against the real AWS account (read-only): no changes, tags present on both buckets. Output in `docs/evidence/a8/terraform-plan.txt`.
 
-## 5. Cost report (Task 5)
-Priced a small EKS setup in us-east-1 from the AWS price list (dated 2026-12-19), listed three levers with their reliability risk, and added the measured numbers from steps 1-3 to lever 1 (PRs #2 and #5).
-
 ## Process notes
 - `main` is protected: every change above went through a pull request with the `test / Test` check required.
 - The CI `update-manifest` job pushes directly to `main`, which branch protection now blocks.
