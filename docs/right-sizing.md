@@ -44,4 +44,4 @@ The 70% target is measured against the CPU **request** (100m), so the HPA scales
 Git sets `replicas: 2` on the Rollout while the HPA changes the live count. With ArgoCD `selfHeal` on, ArgoCD will see the live replica count differ from Git and revert it to 2, fighting the HPA and cutting capacity during load. Fix: remove `replicas` from the Rollout manifest (the HPA owns it), or add an `ignoreDifferences` entry for `/spec/replicas` on the Application.
 
 ## Not done here
-`terraform plan` for the cost tags: Terraform is not installed on this machine. The tags (`CostCenter`, `Owner`) are already in `advanced/terraform/modules/s3-bucket/main.tf`.
+`terragrunt plan` for the cost tags: run in WSL for dev and staging, result "No changes" (tags already applied, nothing recreated). Output and the list of which resources support tags: `docs/evidence/a8/terraform-plan.txt`.
