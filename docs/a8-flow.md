@@ -24,7 +24,7 @@ Environment: local minikube cluster (profile `lab`, 1 node, metrics-server enabl
 6. Wrote the Git versus HPA note (selfHeal reverts the live replica count, fix with `ignoreDifferences` or by removing `replicas`).
 
 ## 4. Tag Terraform (Task 4)
-`CostCenter` and `Owner` tags were already in `advanced/terraform/modules/s3-bucket/main.tf`, set per environment in the `terragrunt.hcl` files. `terraform plan` output still has to be captured on a machine with Terraform and AWS credentials.
+`CostCenter` and `Owner` tags were already in `advanced/terraform/modules/s3-bucket/main.tf`, set per environment in the `terragrunt.hcl` files. `terragrunt plan` was run for dev and staging against the real AWS account (read-only): no changes, tags present on both buckets. Output in `docs/evidence/a8/terraform-plan.txt`.
 
 ## 5. Cost report (Task 5)
 Priced a small EKS setup in us-east-1 from the AWS price list (dated 2026-12-19), listed three levers with their reliability risk, and added the measured numbers from steps 1-3 to lever 1 (PRs #2 and #5).
