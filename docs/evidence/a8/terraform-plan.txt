@@ -1,0 +1,65 @@
+Terraform tag evidence (Lab A8, Task 4)
+Run with terragrunt in WSL against the real AWS account, read-only (plan, no apply).
+
+Resources in the s3-bucket module and whether they support tags:
+  aws_s3_bucket.this                                      yes  (CostCenter, Owner, Environment, ManagedBy)
+  aws_s3_bucket_versioning.this                           no   (a setting of the bucket, no tags argument)
+  aws_s3_bucket_server_side_encryption_configuration.this no   (a setting of the bucket, no tags argument)
+
+Result: "No changes" in both environments. The tags are already applied and match the
+configuration, and nothing is recreated. The state output below shows the tags.
+
+===== dev: terragrunt plan =====
+Acquiring state lock. This may take a few moments...
+aws_s3_bucket.this: Refreshing state... [id=shipfast-artifacts-dev]
+aws_s3_bucket_versioning.this: Refreshing state... [id=shipfast-artifacts-dev]
+aws_s3_bucket_server_side_encryption_configuration.this: Refreshing state... [id=shipfast-artifacts-dev]
+No changes. Your infrastructure matches the configuration.
+Terraform has compared your real infrastructure against your configuration
+and found no differences, so no changes are needed.
+Releasing state lock. This may take a few moments...
+
+===== dev: tags on aws_s3_bucket.this (state) =====
+    tags                        = {
+        "CostCenter"  = "development"
+        "Environment" = "dev"
+        "ManagedBy"   = "Terraform"
+        "Owner"       = "Sigma"
+    }
+    tags_all                    = {
+        "CostCenter"  = "development"
+        "Environment" = "dev"
+        "ManagedBy"   = "Terraform"
+        "Owner"       = "Sigma"
+    }
+
+    grant {
+        id          = "dec762af47131c639705c23762e479ad38466a719089888f0a34bb36d9f295eb"
+
+===== staging: terragrunt plan =====
+Acquiring state lock. This may take a few moments...
+aws_s3_bucket.this: Refreshing state... [id=shipfast-artifacts-staging]
+aws_s3_bucket_versioning.this: Refreshing state... [id=shipfast-artifacts-staging]
+aws_s3_bucket_server_side_encryption_configuration.this: Refreshing state... [id=shipfast-artifacts-staging]
+No changes. Your infrastructure matches the configuration.
+Terraform has compared your real infrastructure against your configuration
+and found no differences, so no changes are needed.
+Releasing state lock. This may take a few moments...
+
+===== staging: tags on aws_s3_bucket.this (state) =====
+    tags                        = {
+        "CostCenter"  = "QA team"
+        "Environment" = "staging"
+        "ManagedBy"   = "Terraform"
+        "Owner"       = "Sigma"
+    }
+    tags_all                    = {
+        "CostCenter"  = "QA team"
+        "Environment" = "staging"
+        "ManagedBy"   = "Terraform"
+        "Owner"       = "Sigma"
+    }
+
+    grant {
+        id          = "dec762af47131c639705c23762e479ad38466a719089888f0a34bb36d9f295eb"
+
