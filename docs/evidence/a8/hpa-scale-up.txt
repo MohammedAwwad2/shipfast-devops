@@ -1,0 +1,26 @@
+$ kubectl get hpa -n shipfast -w
+NAME           REFERENCE                 TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+shipfast-app   Deployment/shipfast-app   cpu: 1%/70%   2         6         2          6h18m
+08:51:12  shipfast-app Deployment/shipfast-app cpu: 1%/70% 2 6 2 6h18m
+08:52:02  shipfast-app Deployment/shipfast-app cpu: 81%/70% 2 6 2 6h19m
+08:52:19  shipfast-app Deployment/shipfast-app cpu: 81%/70% 2 6 3 6h19m
+08:52:52  shipfast-app Deployment/shipfast-app cpu: 121%/70% 2 6 3 6h19m
+08:53:01  shipfast-app Deployment/shipfast-app cpu: 121%/70% 2 6 3 6h20m
+08:53:09  shipfast-app Deployment/shipfast-app cpu: 121%/70% 2 6 4 6h20m
+08:53:51  shipfast-app Deployment/shipfast-app cpu: 87%/70% 2 6 4 6h20m
+08:54:08  shipfast-app Deployment/shipfast-app cpu: 87%/70% 2 6 4 6h21m
+08:55:06  shipfast-app Deployment/shipfast-app cpu: 87%/70% 2 6 5 6h22m
+$ kubectl top pods -n shipfast
+NAME                            CPU(cores)   MEMORY(bytes)   
+loadgen                         1114m        11Mi            
+shipfast-app-597cbd7bf9-cmtnv   93m          22Mi            
+shipfast-app-597cbd7bf9-dmzwv   87m          29Mi            
+shipfast-app-597cbd7bf9-jdfdv   87m          31Mi            
+shipfast-app-597cbd7bf9-jwhsn   83m          29Mi            
+NAME                            READY   STATUS    RESTARTS   AGE
+loadgen                         1/1     Running   0          3m55s
+shipfast-app-597cbd7bf9-cmtnv   1/1     Running   0          3m5s
+shipfast-app-597cbd7bf9-dmzwv   1/1     Running   0          2m20s
+shipfast-app-597cbd7bf9-jdfdv   1/1     Running   0          6h22m
+shipfast-app-597cbd7bf9-jwhsn   1/1     Running   0          6h22m
+shipfast-app-597cbd7bf9-ttn87   1/1     Running   0          19s
