@@ -39,3 +39,19 @@ How to read it:
 - Make it looser than the SLO so we have room before a penalty applies. Proposal: **99.5% monthly availability** (about 3.6 hours of downtime allowed per month), with service credits if missed. A latency promise of p95 under 500 ms.
 - Why not 99.9% in the SLA: one cluster and 2 replicas, and rollouts and node failures can use the budget. The SLO is the target we aim for, the SLA is the number we are willing to be fined for.
 - Open points to discuss: which endpoint counts, how maintenance windows are treated, and how it is measured (synthetic probe or real traffic). The load test was run on a single local node, so these numbers should be re-measured on production-like infrastructure before any SLA is promised.
+
+## Scaling test on more infrastructure
+Rebuilt the test cluster as 3 nodes with 4 CPUs each (minikube profile `lab`): 2 nodes run the app, 1 separate node runs k6, so the load generator no longer shares CPU with the app. Same requests and limits as in `k8s/base/deployment.yaml` (100m / 64Mi requests, 300m / 128Mi limits), fixed replica count (no HPA), 60 s per run, `GET /health`.
+
+| Replicas | VUs | TPS (requests/s) | Avg latency | p95 latency | Errors |
+|---|---|---|---|---|---|
+| 2 (1 node, shared with k6) | 20 | 2,797 | 7.1 ms | 47.6 ms | 0% |
+| 6 | 200 | **6,164** | 32.3 ms | 85.2 ms | 0% |
+| 6 | 500 | **6,698** | 74.4 ms | 98.6 ms | 0% |
+| 12 | 500 | **11,079** | 44.8 ms | 89.2 ms | 0% (0 of 665,562) |
+
+What it shows:
+- Throughput scales with replicas: 6 pods gave about 6.7k TPS and 12 pods about 11.1k TPS, with p95 staying under 100 ms and no errors.
+- With 6 replicas the pods ended at about 280m CPU each, right at the 300m CPU limit, so the limit was the cap. Doubling the replicas doubled the headroom. Raising the CPU limit would also raise per-pod throughput.
+- Each pod handles roughly 900-1,100 TPS on `/health` at 300m CPU. At the 70% HPA target (70m per pod), the HPA would scale well before pods are saturated.
+- Still a single-machine test and a lightweight endpoint: the numbers show the scaling shape, not a production capacity promise.
